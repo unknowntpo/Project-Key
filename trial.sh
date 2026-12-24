@@ -65,6 +65,7 @@ esac
 
 works() { "$TIS" select "$SRC" > /dev/null; sleep 1; [ "$("$TIS" current)" = "$SRC" ]; }
 say "== enable and select"
+"$TIS" enable com.apple.keylayout.ABC | tee -a "$OUT/steps.txt"  # the runner has only U.S.; {SW} and reset_ime need ABC
 [ "$NAME" = apple ] || "$TIS" register "$APP" 2>&1 | sed "s|$HOME|~|" | tee -a "$OUT/steps.txt"
 sleep 2
 "$TIS" enable $PARENT 2>&1 | tee -a "$OUT/steps.txt"
@@ -110,6 +111,9 @@ drive() {  # run part [driver options]
     --rows "$OUT/$part.keys.tsv" --out "$OUT/$part-$run.tsv" "$@" || say "driver $part run $run: open exit $?"
   sed "s|$ROOT|.|g" "$OUT/driver-$part-$run.txt"
 }
+# A runner is still busy indexing right after it starts: wait for a calm minute, at most 6, and record it either way.
+for _ in $(seq 36); do sysctl -n vm.loadavg | awk '{exit !($2 < 4)}' && break; sleep 10; done
+say "load before typing: $(sysctl -n vm.loadavg)"
 for run in 1 2; do
   reset_ime; mkdir -p "$OUT/shots/run$run"
   drive $run warm
