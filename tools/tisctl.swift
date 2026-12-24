@@ -1,8 +1,8 @@
-// From KoukeNeko/Project-Key tools/fair-eval/mac/tisctl.swift @ fedaa5ce, unchanged below this line. MIT, see LICENSE-Project-Key.txt.
+// From KoukeNeko/Project-Key tools/fair-eval/mac/tisctl.swift @ fedaa5ce, changed only to take the seconds to stay running. MIT, see LICENSE-Project-Key.txt.
 // Input-source state helper for iso.sh.
 //   tisctl list                     every installed source: id, enabled, selected, selectCapable, bundleID, name
 //   tisctl register <bundle path>
-//   tisctl enable|disable|select <source id>
+//   tisctl enable|disable|select <source id> [seconds to stay running, 2]
 //   tisctl current
 import Carbon
 import Foundation
@@ -33,7 +33,7 @@ case "register":
 case "enable", "disable", "select":
     guard let s = find(a[2]) else { print("no source \(a[2])"); exit(1) }
     let st = a[1] == "enable" ? TISEnableInputSource(s) : a[1] == "disable" ? TISDisableInputSource(s) : TISSelectInputSource(s)
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: 2))  // let the text input server take the change
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: a.count > 3 ? Double(a[3])! : 2))  // let the text input server take the change
     let now = find(a[2]).map { flag($0, kTISPropertyInputSourceIsEnabled) } ?? false
     print("\(a[1]) \(a[2]): \(st), enabled now: \(now)"); exit(st == noErr ? 0 : 1)
 default:

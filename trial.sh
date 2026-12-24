@@ -68,19 +68,26 @@ say "== enable and select"
 "$TIS" enable com.apple.keylayout.ABC | tee -a "$OUT/steps.txt"  # the runner has only U.S.; {SW} and reset_ime need ABC
 [ "$NAME" = apple ] || "$TIS" register "$APP" 2>&1 | sed "s|$HOME|~|" | tee -a "$OUT/steps.txt"
 sleep 2
-"$TIS" enable $PARENT 2>&1 | tee -a "$OUT/steps.txt"
-"$TIS" enable $SRC 2>&1 | tee -a "$OUT/steps.txt"
-sleep 5; shot 01-after-enable; windows "after enable"
+enabled_list() { say "enabled list: $(defaults read com.apple.HIToolbox AppleEnabledInputSources | tr -d ' \n')"; }
+ask() { "$TIS" enable "$1" 30 >> "$OUT/enable.txt" 2>&1 & }  # stays running while the dialog is answered
+[ "$NAME" = apple ] && "$TIS" enable $PARENT | tee -a "$OUT/steps.txt"
+ask $SRC
+sleep 8; shot 01-after-enable; windows "after enable"; enabled_list
 HOW=none
 if works; then HOW="system call only"; else
   say "not selectable yet (current: $("$TIS" current)); pressing Allow in the consent dialog"
   for n in 1 2 3; do
+    [ $n = 2 ] && { say "asking again for the bundle"; ask $PARENT; sleep 8; }
+    [ $n = 3 ] && { say "asking again for the mode"; ask $SRC; sleep 8; }
     limit 60 osascript tools/accept.applescript 2>&1 | tee -a "$OUT/steps.txt"
-    sleep 4; shot "02-after-allow-$n"; windows "after Allow $n"
-    if works; then HOW="system call and Allow pressed in the consent dialog ($n)"; break; fi
+    sleep 5; shot "02-after-allow-$n"; enabled_list
+    if works; then HOW="system call and Allow pressed in the consent dialog (round $n)"; break; fi
+    say "select says: $("$TIS" select "$SRC")"
   done
+  windows "after the last Allow"
   killall "System Settings" 2>/dev/null; sleep 2
 fi
+wait; cat "$OUT/enable.txt" | tee -a "$OUT/steps.txt"
 say "enabled by: $HOW; current source: $("$TIS" current)"
 "$TIS" list > "$OUT/sources-after.txt"; grep -F "$PARENT" "$OUT/sources-after.txt" | tee -a "$OUT/steps.txt"
 [ "$HOW" = none ] && { say "CANNOT SELECT $SRC"; exit 1; }
