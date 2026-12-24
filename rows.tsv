@@ -1,0 +1,11 @@
+id	kind	expected	keys
+p1	plain	今天下午會下雨	rup wu0 vu84j3cjo4vu84m3
+p2	plain	我把雨傘放在門口	ji3183m3n03z;4y94ap6d.3
+p3	plain	晚餐想吃牛肉麵	j03h0 vu;3t su.6b.4au04
+p4	plain	這本書要還給圖書館	5k41p3gj ul4cj06eo3wj6gj ej03
+s1	switched	請打開camera再拍照	fu/3283d9 {SW}camera{SW}y94q9 5l4
+s2	switched	明天的meeting改到三點	au/6wu0 2k7{SW}meeting{SW}e932l4n0 2u03
+s3	switched	他的laptop沒電了	w8 2k7{SW}laptop{SW}ao62u04xk7
+m1	mixed	幫我買一杯latte	1; ji3a93u41o latte
+m2	mixed	這個app很好用	5k4ek7appcp3cl3m/4
+m3	mixed	我想看youtube影片	ji3vu;3d04youtubeu/3qu04
