@@ -1,23 +1,30 @@
--- Presses the confirming button of the dialog macOS shows when an input method is enabled. Only these processes and names.
-set wanted to {"Add", "Allow", "Enable", "OK", "Turn On"}
+-- Presses Allow in the one dialog macOS shows when tisctl enables an input method. Any other dialog is left alone.
 set hits to ""
 tell application "System Events"
-	repeat with n in {"System Settings", "UserNotificationCenter", "TextInputMenuAgent", "TextInputSwitcher", "CoreServicesUIAgent"}
-		if exists process n then
-			repeat with w in windows of process n
-				repeat with s in ((sheets of w) & {w})
-					try
+	if exists process "System Settings" then
+		repeat with w in windows of process "System Settings"
+			repeat with s in ((sheets of w) & {w})
+				try
+					set isOurs to false
+					repeat with t in static texts of s
+						if (value of t) starts with "Allow “tisctl” to enable" then
+							set isOurs to true
+							set hits to hits & (value of t) & linefeed
+						end if
+					end repeat
+					if isOurs then
 						repeat with b in buttons of s
-							if (name of b) is in wanted then
-								set hits to hits & n & ": " & (name of b) & linefeed
+							if (description of b) is "Allow" or (name of b) is "Allow" then
 								click b
-								delay 1
+								return hits & "pressed Allow" & linefeed
 							end if
 						end repeat
-					end try
-				end repeat
+					end if
+				on error e
+					set hits to hits & "error: " & e & linefeed
+				end try
 			end repeat
-		end if
-	end repeat
+		end repeat
+	end if
 end tell
-return hits
+return hits & "nothing pressed" & linefeed

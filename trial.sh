@@ -73,18 +73,13 @@ sleep 2
 sleep 5; shot 01-after-enable; windows "after enable"
 HOW=none
 if works; then HOW="system call only"; else
-  say "not selectable yet (current: $("$TIS" current)); pressing the confirming button"
-  limit 60 osascript tools/accept.applescript 2>&1 | tee -a "$OUT/steps.txt"
-  sleep 3; shot 02-after-accept; windows "after the confirming button"
-  if works; then HOW="system call and one confirming button"; else
-    say "still not selectable; writing the enabled list directly"
-    defaults write com.apple.HIToolbox AppleEnabledInputSources -array-add \
-      "<dict><key>Bundle ID</key><string>$PARENT</string><key>InputSourceKind</key><string>Keyboard Input Method</string></dict>" \
-      "<dict><key>Bundle ID</key><string>$PARENT</string><key>Input Mode</key><string>$SRC</string><key>InputSourceKind</key><string>Input Mode</string></dict>"
-    killall cfprefsd TextInputMenuAgent 2>/dev/null; sleep 5
-    shot 03-after-defaults
-    works && HOW="enabled list written directly"
-  fi
+  say "not selectable yet (current: $("$TIS" current)); pressing Allow in the consent dialog"
+  for n in 1 2 3; do
+    limit 60 osascript tools/accept.applescript 2>&1 | tee -a "$OUT/steps.txt"
+    sleep 4; shot "02-after-allow-$n"; windows "after Allow $n"
+    if works; then HOW="system call and Allow pressed in the consent dialog ($n)"; break; fi
+  done
+  killall "System Settings" 2>/dev/null; sleep 2
 fi
 say "enabled by: $HOW; current source: $("$TIS" current)"
 "$TIS" list > "$OUT/sources-after.txt"; grep -F "$PARENT" "$OUT/sources-after.txt" | tee -a "$OUT/steps.txt"
